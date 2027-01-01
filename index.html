@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<title>Poz</title>
+<meta name="description" content="Poz seç, kamerada şablonuna otur, fotoğrafını çek.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="ikon-180.png"><link rel="icon" href="ikon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Poz"><meta name="theme-color" content="#0b7f86">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c2429);--ink:light-dark(#0d3138,#eef8f7);--soft:light-dark(#dff3f1,#173a41);--mut:light-dark(#45646a,#a9c6c8);--sun:#ffc933;--sea:light-dark(#0b7f86,#5fd0cf);--seaInk:light-dark(#fff,#06282b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul,ol{margin:0}h1{font-size:clamp(32px,7vw,46px);line-height:1.05;font-weight:800;text-wrap:balance}h2{font-size:30px;line-height:1.1;font-weight:800}h3{font-size:18px}
+button,.btn{font-family:inherit;font-size:16px;font-weight:600;line-height:1.2;min-height:44px;border:0;border-radius:22px;padding:10px 18px;background:var(--soft);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.main{background:var(--sun);color:#0d3138;min-height:54px;border-radius:27px;font-weight:800}
+button:focus-visible,.btn:focus-within,input:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
+.wrap{max-width:1040px;margin:auto;padding:calc(22px + env(safe-area-inset-top)) 16px calc(48px + env(safe-area-inset-bottom))}
+svg{display:block;width:100%;height:auto}
+.file{position:absolute;opacity:0;width:1px;height:1px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+
+<main id="home" class="wrap">
+<style>
+#home header{display:grid;gap:8px;margin-bottom:18px}#home header p{color:var(--mut)}
+#cats{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 16px;padding:4px 16px}#cats button{flex:none}
+#cats button[aria-pressed=true]{background:var(--sea);color:var(--seaInk)}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:18px 12px}
+.card{position:relative}.card .open{display:block;padding:0;background:none;border-radius:18px;width:100%;text-align:start}
+.card .pic{display:block;width:100%;height:auto;border-radius:18px;background:var(--soft)}.card b{display:block;margin-top:8px}.card small{font-size:14px;font-weight:400;color:var(--mut)}
+.like{position:absolute;top:8px;left:8px;padding:0;width:44px;background:#fffd;color:#0d3138}.like svg{width:22px}.like[aria-pressed=true] path{fill:#e5484d;stroke:#e5484d}
+#own{margin-top:28px;background:var(--soft);border-radius:22px;padding:20px;display:grid;gap:12px;justify-items:start}
+#empty{padding:24px 0;color:var(--mut)}
+</style>
+<header><h1>Nerede fotoğraf çekiliyorsun?</h1><p>Yerini seç, bir poz beğen. Kamerada şablonu çıksın, içine otur ve çek.</p></header>
+<div id="cats" role="group" aria-label="Kategoriler"></div>
+<div id="grid"></div><p id="empty" hidden>Henüz beğendiğin poz yok. Kartlardaki kalbe dokun.</p>
+<section id="own"><h3>Beğendiğin bir fotoğraf mı var?</h3><p>Galerinden ekle. Kamerada yarı saydam görünür, aynı kadrajı ve duruşu yakalarsın. Fotoğraf telefonundan çıkmaz.</p>
+<label class="btn main">Örnek fotoğraf ekle<input class="file" id="ref-file" type="file" accept="image/*"></label></section>
+</main>
+
+<main id="detail" class="wrap" hidden>
+<style>
+#dgrid{display:grid;gap:20px;margin-top:14px}#dpic{border-radius:22px;overflow:hidden;max-width:460px}#dpic img{display:block;width:100%;height:auto}#src{font-size:14px;color:var(--mut)}#src a{color:inherit}
+#dtext{display:grid;gap:16px;align-content:start}#facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#facts div{background:var(--soft);border-radius:14px;padding:10px 12px}#facts span{display:block;font-size:13px;color:var(--mut)}#facts b{font-size:15px;line-height:1.25;display:block}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--soft);border-radius:26px;padding:4px}.seg button[aria-pressed=true]{background:var(--sea);color:var(--seaInk)}
+#dtext ol{padding-left:22px;display:grid;gap:6px}
+@media(min-width:680px){#dgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+</style>
+<button id="back">Pozlara dön</button>
+<div id="dgrid"><div><div id="dpic"></div><p id="src"></p></div><div id="dtext"><h2 id="dname"></h2><div id="facts"></div>
+<div class="seg" role="group" aria-label="Kim çekiyor"><button id="m-solo">Tek başımayım</button><button id="m-other">Biri çekiyor</button></div>
+<div><h3>Sen ne yapacaksın?</h3><ol id="you"></ol></div><div><h3 id="shT"></h3><ol id="shooter"></ol></div>
+<button class="main" id="go">Şablonla kamerayı aç</button></div></div>
+</main>
+
+<section id="cam" hidden aria-label="Kamera">
+<style>
+#cam{position:fixed;inset:0;z-index:5;background:#06191c;color:#fff;display:flex;flex-direction:column;align-items:center;overflow-y:auto;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#cam button,#cam .btn{background:#23444a;color:#fff}#cam .main{background:var(--sun);color:#0d3138}
+#top{width:100%;max-width:640px;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px}
+#top b{text-align:center}
+#stage{position:relative;aspect-ratio:3/4;width:min(100%,calc((100dvh - 300px - env(safe-area-inset-top) - env(safe-area-inset-bottom))*.75));min-width:230px;background:#10292e;overflow:hidden;touch-action:none;flex:none}
+#stage video,#stage #shot,#stage #ov{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#ov{pointer-events:none}#ov img{width:100%;height:100%;object-fit:cover}
+video.mir{transform:scaleX(-1)}
+#count{position:absolute;inset:0;display:grid;place-items:center;font-size:130px;font-weight:800;text-shadow:0 2px 20px #000a;pointer-events:none}
+#hint{max-width:640px;padding:0 14px 8px;font-size:15px;line-height:1.3;text-align:center}
+#nocam{position:absolute;inset:0;background:#10292ef2;display:grid;gap:12px;align-content:center;justify-items:center;padding:20px;text-align:center;overflow:auto}
+#ctl{width:100%;max-width:640px;padding:10px 12px 16px;display:grid;gap:10px}.row{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}.row button,.row .btn{padding-inline:14px;font-size:15px}
+#ctl label.r{flex:1 1 130px;font-size:14px;display:grid}input[type=range]{width:100%;height:30px;accent-color:var(--sun)}
+#snap{min-width:150px}#thumbs{display:flex;gap:8px;justify-content:center}#thumbs button{padding:0;border-radius:10px;overflow:hidden;width:54px;height:72px;border:3px solid transparent}#thumbs button[aria-pressed=true]{border-color:var(--sun)}#thumbs img{width:100%;height:100%;object-fit:cover}
+#msg{text-align:center;font-size:15px}
+</style>
+<div id="top"><button id="close">Kapat</button><b id="cname"></b><button id="tilt">Eğim</button></div>
+<div id="hint" role="status"></div>
+<div id="stage"><video id="vid" playsinline muted autoplay></video><img id="shot" alt="Çekilen fotoğraf" hidden><div id="ov"></div><div id="count"></div>
+<div id="nocam" hidden><b>Kamera açılamadı</b><p>Kamera izni kapalı olabilir. iPhone'da Ayarlar > Uygulamalar > Safari > Kamera bölümünden izin ver, sonra tekrar dene.</p><button class="main" id="retry">Tekrar dene</button><p>Ya da normal kamerayla çek, şablonla sonra karşılaştır:</p><label class="btn main">Fotoğraf çek veya seç<input class="file" id="shot-file" type="file" accept="image/*"></label></div></div>
+<div id="ctl">
+<div id="live" style="display:grid;gap:10px"><div class="row"><label class="r" for="op">Şablon görünürlüğü<input id="op" type="range" min="0" max="100" value="85"></label><label class="r" for="sz">Şablon boyu<input id="sz" type="range" min="50" max="150" value="100"></label></div>
+<div class="row"><button id="ghost" aria-pressed="false">Fotoğrafı göster</button><button id="flip">Aynala</button><button id="timer"></button><button id="snap" class="main">Çek</button><button id="turn">Kamerayı çevir</button></div></div>
+<div id="rev" hidden style="display:grid;gap:10px"><div id="thumbs"></div><div class="row"><button id="cmp">Şablonu göster</button><button id="again">Tekrar çek</button><button id="save" class="main">Kaydet</button></div><p id="msg" role="status"></p></div>
+</div></section>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+// Örnek fotoğraflar Pexels'ten, foto/<numara>.jpg. d: kişinin 300x400 kadrajdaki dış hattı. pitch: hedef eğim (+ yukarı bakar)
+const P=[{"id": "f6963332", "f": "6963332", "c": "Sahil", "n": "Arkadan yürüyüş", "cam": "Bel hizası", "dist": "5 adım", "pitch": 0, "you": ["Kameradan uzaklaşarak, su çizgisine paralel yürü.", "Kollarını serbest bırak, omuzlarını geriye al.", "Başını hafifçe denize çevir."], "sh": ["Kişi ortada, ufuk çizgisi düz dursun.", "Yürürken art arda çek, bir ayağı havadayken güzel çıkar."], "d": "M155 136L150 136L147 138L142 144L140 156L144 163L144 167L141 169L123 177L117 185L110 200L110 203L113 207L113 210L108 223L106 241L102 247L103 253L102 261L102 266L104 271L108 274L110 274L111 273L111 269L113 265L113 257L111 253L112 248L120 229L124 215L126 213L128 216L128 226L125 240L124 249L121 257L121 259L124 263L126 269L125 278L123 286L123 295L124 298L129 302L130 316L137 340L138 346L134 363L135 367L140 370L143 369L145 367L147 362L148 343L146 327L147 314L146 305L147 299L151 295L152 295L154 297L156 306L155 321L156 347L154 352L155 361L156 364L160 365L165 363L169 359L169 356L165 353L164 349L172 323L171 299L173 296L180 296L182 293L180 283L178 268L178 245L174 232L173 214L174 213L176 215L181 232L191 251L189 257L189 264L191 268L190 273L192 274L197 269L199 264L192 224L187 211L188 203L184 187L179 177L163 169L166 158L166 146L161 139Z"},
+{"id": "f4096867", "f": "4096867", "c": "Sahil", "n": "Yana bakış", "cam": "Göğüs hizası", "dist": "4 adım", "pitch": 0, "you": ["Ayaklarını omuz genişliğinde aç, ağırlığını tek ayağına ver.", "Gövden kameraya dönük kalsın, başını yana çevir.", "Bir kolunu hafif bük, elini yumruk yapma."], "sh": ["Kafası ufuk çizgisinin tam üstünde kesilmesin, kamerayı biraz indir.", "Gün batımında, ışık yumuşakken çek."], "d": "M145 72L136 75L131 80L129 85L129 90L133 110L132 117L128 120L112 129L109 132L105 138L103 146L102 155L104 158L104 163L100 179L99 188L100 207L99 229L102 235L105 240L106 243L102 271L98 284L98 290L100 293L104 297L108 297L110 296L117 272L118 257L120 256L125 266L130 289L136 310L139 316L137 326L137 331L138 333L141 333L152 330L153 328L154 323L151 311L148 265L149 251L150 247L153 246L173 286L181 308L185 328L188 334L188 339L186 347L187 354L191 358L195 358L200 355L202 349L203 334L198 325L199 320L202 316L198 312L197 290L189 270L189 263L182 225L178 217L179 211L179 201L180 200L187 200L191 196L191 186L195 174L194 167L186 147L183 136L179 128L174 123L164 120L160 117L160 113L163 105L163 99L168 90L173 86L173 82L169 79L162 78L152 72Z"},
+{"id": "f9749444", "f": "9749444", "c": "Sahil", "n": "Kayada oturuş", "cam": "Göğüs hizası", "dist": "3-4 adım", "pitch": 0, "you": ["Kuru ve sağlam bir kayaya otur, dalgaya dikkat et.", "Bir ayağını yukarı al, diğerini öne uzat.", "Dirseğini dizine koy, hafif öne eğil ve uzağa bak."], "sh": ["Baktığı tarafta boşluk bırak.", "Öndeki ayağı kadraj dışında bırakma."], "d": "M140 27L130 32L125 36L119 37L114 48L114 52L117 56L115 62L120 65L123 71L122 73L110 72L97 73L82 81L78 85L56 97L51 102L42 114L43 120L47 127L50 130L59 132L62 136L63 165L64 175L64 221L67 226L75 229L78 231L81 242L79 262L80 265L82 265L85 265L100 257L103 253L103 248L100 242L101 234L95 225L96 219L93 208L95 205L108 204L113 207L121 216L130 216L138 222L149 220L172 229L174 232L177 239L189 313L190 315L194 316L196 318L191 332L191 336L194 340L197 341L218 340L223 338L225 335L218 328L210 315L210 312L214 308L214 301L212 294L206 245L201 221L196 209L177 193L183 186L186 169L185 132L183 110L179 103L158 84L162 72L168 64L166 55L167 45L165 39L159 32L155 30L145 27Z"},
+{"id": "f3760280", "f": "3760280", "c": "Bank", "n": "Banka yaslanma", "cam": "Göz hizası", "dist": "2-3 adım", "pitch": 0, "you": ["Yan otur, bir kolunu bankın sırtına uzat.", "Bacak bacak üstüne at.", "Başını geriye al, gökyüzüne bakıp gülümse."], "sh": ["Güneş arkadan gelsin, saçın kenarı parlasın.", "Önde biraz yaprak veya çiçek kalsın, derinlik verir."], "d": "M176 42L166 41L151 47L147 50L146 58L144 60L123 68L114 75L102 80L100 82L100 84L102 89L98 100L82 115L81 119L83 122L87 125L93 129L101 138L101 141L99 147L103 157L98 161L83 165L77 171L60 178L52 184L49 189L40 207L33 226L31 236L21 258L17 263L8 269L7 276L3 281L0 283L0 400L94 400L97 382L103 374L111 372L123 364L131 362L142 351L164 351L170 350L175 343L179 331L184 326L191 325L202 324L206 326L213 325L217 319L220 305L223 301L226 300L230 303L232 303L240 293L262 285L271 277L291 278L294 274L295 269L294 260L291 250L286 243L280 237L262 226L255 223L245 217L239 211L232 208L229 203L228 190L225 184L221 181L205 174L188 173L177 166L168 157L168 153L177 147L193 143L206 141L213 136L218 129L218 117L219 112L223 107L231 102L230 101L225 98L222 94L216 81L214 70L212 67L191 50Z"},
+{"id": "f9077161", "f": "9077161", "c": "Bank", "n": "Bankta yandan", "cam": "Göz hizası", "dist": "2 adım", "pitch": 0, "you": ["Banka yan otur, kolunu bankın koluna yasla.", "Öndeki elini dizinin üstünde serbest bırak.", "Çeneni indir, yere veya uzağa bak."], "sh": ["Çömel, kamera yüzüyle aynı hizada olsun.", "Varsa portre modunu aç."], "d": "M194 43L179 39L152 37L128 48L115 56L107 68L103 78L101 94L103 111L100 117L100 123L99 124L93 124L87 125L83 133L81 136L72 139L64 146L55 157L46 175L41 189L35 217L37 221L43 223L48 223L50 221L51 221L52 223L50 225L50 227L54 228L63 234L61 238L63 242L64 267L64 290L66 305L66 320L64 324L58 330L48 335L42 340L40 347L34 355L32 362L37 365L46 365L48 366L52 379L52 387L54 390L59 388L63 383L66 378L64 373L60 370L56 366L56 365L59 363L62 366L63 366L65 372L72 365L68 360L63 366L63 361L65 359L68 359L68 355L56 353L54 351L61 332L72 320L77 317L81 317L88 319L96 316L101 309L109 302L113 296L115 298L122 322L126 353L128 384L132 400L175 400L176 398L182 395L196 390L203 385L211 382L215 378L221 378L223 376L227 354L224 329L206 296L198 284L164 258L148 249L143 244L136 229L133 209L133 197L131 189L131 186L136 182L132 164L136 160L142 157L149 150L151 150L159 154L166 152L174 139L177 137L179 131L183 127L187 114L193 106L194 100L197 97L209 95L217 83L220 76L225 70L225 69L221 71L218 70L215 62L209 54L204 49Z"},
+{"id": "f5586318", "f": "5586318", "c": "Mekân", "n": "Kahve yudumlama", "cam": "Göz hizası", "dist": "Masanın karşısı", "pitch": 0, "you": ["Dirseğini masaya koy, bardağı çenene yaklaştır.", "Diğer kolunu masada tut.", "Kameraya değil, bardağın ötesine bak."], "sh": ["Pencere ışığı yüzüne yandan gelsin, flaş kullanma.", "Masadaki dağınıklığı kaldır."], "d": "M0 270L0 294L4 294L6 296L4 309L6 323L10 332L16 335L29 336L42 333L51 327L59 319L69 315L70 320L69 331L70 338L77 343L87 345L108 346L110 344L112 336L114 334L116 334L123 339L130 341L140 344L152 344L166 343L188 332L191 341L189 342L183 343L179 346L179 350L181 352L212 346L219 346L224 343L231 342L235 337L239 334L267 335L280 333L286 337L300 338L300 260L297 259L281 243L276 232L264 219L259 208L245 193L235 188L219 183L201 180L194 177L189 174L184 166L177 160L176 153L183 144L186 136L185 130L181 125L182 98L181 93L177 89L163 83L143 82L135 84L123 90L117 97L116 131L118 138L119 153L127 170L126 174L121 178L113 182L107 183L106 184L100 201L98 204L96 204L83 199L75 192L76 191L84 196L88 194L87 190L79 181L80 180L87 182L90 180L89 176L81 169L82 167L87 165L88 163L87 161L85 159L79 159L71 161L67 163L57 176L50 189L48 212L44 219L38 237L34 245L10 266Z"},
+{"id": "f6531843", "f": "6531843", "c": "Mekân", "n": "Masada karşıdan", "cam": "Göz hizası", "dist": "Masanın karşısı", "pitch": 0, "you": ["Dik otur, iki elinle bardağı tut.", "Omuzlarını düşür, dirseklerini aç.", "Doğrudan kameraya bak, çeneni hafif indir."], "sh": ["Kişi tam ortada olsun.", "Başının üstünde boşluk bırak."], "d": "M143 103L133 106L126 112L121 118L119 128L119 137L121 145L119 150L120 162L121 165L128 170L132 180L132 183L124 188L101 195L84 202L77 208L68 217L57 238L52 252L36 291L28 305L26 313L27 323L30 332L35 337L48 344L59 352L83 359L95 371L112 380L129 380L149 375L169 375L181 378L191 382L196 386L201 385L223 379L244 365L269 353L275 348L289 333L293 323L287 313L286 306L282 298L279 289L264 252L259 245L256 234L242 209L237 205L225 202L214 195L185 184L178 183L176 181L176 173L180 167L180 161L184 154L184 148L181 140L177 136L173 118L170 113L162 107L152 103Z"},
+{"id": "f11738710", "f": "11738710", "c": "Sokak", "n": "Duvara yaslanma", "cam": "Bel hizası", "dist": "4 adım", "pitch": 3, "you": ["Sırtını duvara ver, bir ayağını duvara daya.", "Ellerini ceplerine koy.", "Başını yola doğru çevir."], "sh": ["Kamerayı bele indir, boyu uzun gösterir.", "Ayakların altında biraz boşluk bırak."], "d": "M139 33L129 36L122 41L119 46L118 55L122 71L121 79L117 82L108 80L104 81L103 82L104 88L103 91L99 94L83 104L78 110L71 130L68 156L72 175L75 182L82 191L103 212L103 216L98 233L98 236L101 241L104 249L106 270L104 278L103 289L107 296L107 299L100 317L100 322L102 330L105 335L110 339L116 340L120 338L126 329L134 302L139 298L142 299L144 313L140 348L141 359L136 370L138 378L137 384L133 390L133 395L137 400L165 400L159 384L166 373L168 362L169 353L175 332L176 314L178 311L183 309L185 305L184 283L183 275L187 262L189 245L193 239L192 228L192 220L190 213L189 207L195 200L199 193L202 178L202 166L200 147L189 117L179 101L171 96L169 94L170 84L171 65L170 45L168 41L161 38L150 34Z"},
+{"id": "f16216231", "f": "16216231", "c": "Sokak", "n": "Merdivende rahat", "cam": "Göğüs hizası", "dist": "3 adım", "pitch": 0, "you": ["Üst basamağa dirseğinle yaslan.", "Bir bacağını kır, diğerini aşağı uzat.", "Kameraya bak, yüzünü gevşet."], "sh": ["İki ayağı da kadraja al.", "Basamak çizgileri düz dursun."], "d": "M196 22L185 22L174 27L169 31L165 38L165 44L168 56L168 63L173 74L181 85L182 88L180 90L175 93L159 99L151 107L146 144L147 146L153 149L154 158L151 166L150 173L147 176L138 179L127 184L92 170L62 160L55 160L43 164L39 168L37 173L37 186L42 209L46 240L51 272L53 274L61 275L64 282L62 286L53 294L47 298L29 304L24 309L23 312L25 314L30 316L43 316L64 313L72 307L77 305L81 305L83 309L86 311L102 310L106 307L106 300L100 280L98 259L90 234L83 222L83 219L84 218L87 219L102 230L128 245L130 249L132 262L132 273L129 297L129 315L124 344L125 353L125 365L119 378L112 391L113 394L120 397L140 397L146 395L150 392L151 387L156 374L154 359L159 350L161 339L164 329L164 310L174 257L176 255L204 248L213 240L218 231L221 199L224 195L229 193L242 191L272 185L277 182L279 176L279 169L270 138L266 130L262 114L259 106L255 99L250 95L225 87L218 86L215 84L213 78L212 69L218 62L219 53L215 47L214 39L211 33L204 25Z"},
+{"id": "f18078022", "f": "18078022", "c": "Sokak", "n": "Merdivende oturuş", "cam": "Diz hizası", "dist": "2-3 adım", "pitch": 5, "you": ["Dizlerini aç, ayaklarını farklı basamağa koy.", "Kollarını dizlerinin üstünde serbest bırak.", "Başını kaldırıp yana bak."], "sh": ["Alt basamaktan, aşağıdan yukarı çek.", "Arkada sade gökyüzü kalsın."], "d": "M181 36L173 42L171 50L166 57L163 63L161 88L162 98L168 108L167 111L154 119L145 120L134 125L123 126L121 128L119 135L115 138L109 141L102 142L92 148L79 151L72 149L67 149L62 152L54 157L51 167L51 172L56 182L63 190L63 197L69 220L80 246L86 261L97 275L99 292L102 298L104 301L109 304L126 302L130 306L130 308L125 310L118 310L95 321L92 325L116 329L126 329L131 328L134 326L134 324L129 318L128 314L133 310L139 313L144 311L145 310L145 305L148 302L164 302L194 305L218 305L220 308L220 315L225 318L225 322L229 328L229 342L224 353L220 357L214 360L207 370L205 374L205 379L210 384L222 387L230 389L249 389L260 386L262 383L260 374L259 359L256 347L256 335L260 331L266 331L268 330L271 328L272 324L269 301L263 285L264 268L269 242L269 238L266 229L256 214L256 211L261 202L262 185L260 179L260 171L256 158L252 140L243 123L234 115L227 105L223 105L218 108L215 108L208 105L208 103L218 88L221 78L222 68L219 60L212 52L198 42L190 38Z"},
+{"id": "f31835757", "f": "31835757", "c": "Doğa", "n": "Ağaca yaslanma", "cam": "Bel hizası", "dist": "5 adım", "pitch": 0, "you": ["Omzunu ağaca ver, ayaklarını ağaçtan uzaklaştır.", "Ayaklarını çaprazla, vücudun düz bir çizgi olsun.", "Işığın geldiği yöne bak."], "sh": ["Ağacın gövdesi kadrajın yanında kalsın.", "Yerden biraz zemin görünsün."], "d": "M174 74L165 74L158 78L155 81L154 92L157 99L157 108L159 116L156 119L140 125L135 129L129 140L117 168L113 186L110 190L105 193L103 195L104 200L111 205L109 224L113 231L114 246L108 256L105 271L108 278L109 286L101 323L103 336L100 347L100 351L113 363L121 361L129 353L132 348L146 319L149 310L151 294L158 279L160 271L163 266L164 258L168 246L171 244L176 244L180 243L183 235L185 226L186 222L194 218L197 215L195 203L200 170L200 135L199 132L194 128L185 123L182 119L183 115L189 111L194 104L196 97L196 91L194 87L190 82L182 77Z"},
+{"id": "f19542392", "f": "19542392", "c": "Doğa", "n": "Eller cepte", "cam": "Göğüs hizası", "dist": "3 adım", "pitch": 0, "you": ["Sırtını ağaca yasla, ellerini ceplerine koy.", "Gövdeni yarım çevir.", "Kameranın üstünden uzağa bak."], "sh": ["Kişiyi biraz sağa al, solda yol görünsün.", "Dizlerden kes, ayak bileğinden kesme."], "d": "M169 108L160 107L156 108L149 112L146 117L145 129L147 141L149 146L156 156L154 163L150 167L144 167L141 171L140 176L145 188L145 193L136 215L131 234L128 254L128 263L131 277L129 290L128 313L130 315L134 313L135 314L136 322L138 326L141 324L142 324L144 346L138 365L138 376L136 385L134 400L175 400L174 392L175 373L173 359L173 353L183 331L188 325L202 319L211 318L217 315L220 311L222 304L223 295L220 258L231 254L234 250L238 241L236 223L232 212L227 203L226 195L220 178L213 170L214 160L212 154L208 150L195 142L185 142L183 141L183 125L181 118L175 110Z"},
+{"id": "f14199235", "f": "14199235", "c": "Doğa", "n": "Manzaraya kollar açık", "cam": "Bel hizası", "dist": "4 adım", "pitch": 3, "you": ["Sırtın kameraya dönük, kollarını omuz hizasında aç.", "Parmaklarını gevşek bırak.", "Düz ve güvenli yerde dur, kenara yaklaşma."], "sh": ["Öne çiçek veya ot al, fotoğrafa derinlik verir.", "Üstte bol gökyüzü bırak."], "d": "M41 170L40 172L39 177L41 181L41 184L55 188L56 189L56 194L58 197L98 214L120 220L125 223L129 230L126 240L128 246L128 285L131 294L131 306L133 309L139 311L160 314L174 311L177 308L179 298L179 266L177 259L178 237L180 233L192 221L204 211L226 206L247 194L257 186L265 184L271 184L271 180L274 176L273 173L268 169L257 170L253 173L250 179L238 185L227 188L215 194L207 196L199 196L188 194L172 194L169 193L168 191L171 180L169 168L164 161L159 159L156 159L150 161L146 166L142 177L142 189L141 191L136 192L128 191L107 195L100 194L79 188L64 182L62 179L59 173L55 168L52 172L45 170Z"}];
+const pic=p=>`<img class="pic" src="foto/${p.f}.jpg" width="900" height="1200" loading="lazy" alt="${p.n} pozu örnek fotoğrafı">`;
+const tpl=p=>`<svg viewBox="0 0 300 400" aria-hidden="true"><g id="tg"><image id="gh" href="foto/${p.f}.jpg" width="300" height="400" opacity="0"/><path d="${p.d}" fill="#fff" fill-opacity=".12" stroke="#000" stroke-opacity=".45" stroke-width="5.5" stroke-linejoin="round"/><path d="${p.d}" fill="none" stroke="#ffc933" stroke-width="3" stroke-linejoin="round"/></g></svg>`;
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+let likes=store.get('pozf-likes',[]),cat=store.get('poz-cat','Hepsi'),mode=store.get('poz-mode','solo'),cur=null,ref=null;
+const CATS=['Hepsi',...new Set(P.map(p=>p.c)),'Beğendiklerim'];if(!CATS.includes(cat))cat='Hepsi';
+function home(){$('cats').innerHTML=CATS.map(c=>`<button data-c="${c}" aria-pressed="${c===cat}">${c}</button>`).join('');
+const L=P.filter(p=>cat==='Hepsi'||(cat==='Beğendiklerim'?likes.includes(p.id):p.c===cat));$('empty').hidden=L.length>0;
+$('grid').innerHTML=L.map(p=>`<div class="card"><button class="open" data-p="${p.id}">${pic(p)}<b>${p.n}</b><small>${p.c}, ${p.cam.toLocaleLowerCase('tr')}</small></button><button class="like" data-l="${p.id}" aria-label="${p.n} pozunu beğen" aria-pressed="${likes.includes(p.id)}"><svg viewBox="0 0 24 24"><path d="M12 20S3 14.5 3 8.5A4.6 4.6 0 0 1 12 6.6 4.6 4.6 0 0 1 21 8.500C21 14.500 12 20 12 20Z" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>`).join('')}
+$('cats').onclick=e=>{const b=e.target.closest('button');if(b){cat=b.dataset.c;store.set('poz-cat',cat);home()}};
+$('grid').onclick=e=>{const l=e.target.closest('[data-l]'),o=e.target.closest('[data-p]');if(l){const i=l.dataset.l;likes=likes.includes(i)?likes.filter(x=>x!==i):[...likes,i];store.set('pozf-likes',likes);home()}else if(o)detail(P.find(p=>p.id===o.dataset.p))};
+const OWN={id:'own',n:'Senin örneğin',cam:'Fotoğraftakiyle aynı',dist:'Fotoğraftakiyle aynı',pitch:null,you:['Fotoğraftaki kişinin ayak, el ve baş yönüne bak.','Önce ayaklarını yerleştir, sonra omuz ve başını.'],sh:['Yarı saydam fotoğraftaki ufku ve zemini gerçek görüntüyle çakıştır.','Kişi, örnekteki kişinin üstüne oturunca çek.']};
+function detail(p){cur=p;$('home').hidden=true;$('detail').hidden=false;$('dname').textContent=p.n;
+if(p.id==='own'){$('dpic').innerHTML='<img alt="Eklediğin örnek fotoğraf">';$('dpic').firstChild.src=ref}else $('dpic').innerHTML=pic(p);
+const ang=p.pitch===null?'Fotoğraftaki gibi':p.pitch?'Hafif yukarı':'Dik tut';
+$('facts').innerHTML=[['Kamera yüksekliği',p.cam],['Mesafe',p.dist],['Açı',ang]].map(f=>`<div><span>${f[0]}</span><b>${f[1]}</b></div>`).join('');
+$('you').innerHTML=p.you.map(t=>`<li>${t}</li>`).join('');$('src').innerHTML=p.f?`Örnek fotoğraf: <a href="https://www.pexels.com/photo/${p.f}/">Pexels</a>`:'';modeUI();scrollTo(0,0)}
+function modeUI(){$('m-solo').setAttribute('aria-pressed',mode==='solo');$('m-other').setAttribute('aria-pressed',mode==='other');$('shT').textContent=mode==='solo'?'Telefonu nasıl kuracaksın?':'Çeken kişi ne yapacak?';
+const s=mode==='solo'?[`Telefonu sağlam bir yere sabitle. Yükseklik: ${cur.cam.toLocaleLowerCase('tr')}. Mesafe: ${cur.dist.toLocaleLowerCase('tr')}.`,'Ekranı görmek için ön kamerayı kullan.','Çek’e dokun. 10 saniyen var, ardından 3 kare çekilir.']:['Şablonu kişinin üstüne oturt, yaklaş veya uzaklaş.',...cur.sh];
+$('shooter').innerHTML=s.map(t=>`<li>${t}</li>`).join('')}
+for(const m of['solo','other'])$('m-'+m).onclick=()=>{mode=m;store.set('poz-mode',m);modeUI()};
+$('back').onclick=()=>{$('detail').hidden=true;$('home').hidden=false;home()};
+const read=f=>new Promise((r,j)=>{const i=new Image,u=URL.createObjectURL(f);i.onload=()=>{r(crop(i,i.naturalWidth,i.naturalHeight));URL.revokeObjectURL(u)};i.onerror=j;i.src=u});
+function crop(src,w,h,mir){let cw=Math.min(w,h*.75),ch=cw/.75;const c=document.createElement('canvas');c.width=Math.min(1800,Math.round(cw));c.height=Math.round(c.width/.75);const x=c.getContext('2d');if(mir){x.translate(c.width,0);x.scale(-1,1)}x.drawImage(src,(w-cw)/2,(h-ch)/2,cw,ch,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.92)}
+$('ref-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{ref=await read(f);detail(OWN)}catch{}};
+
+// Kamera
+let stream=null,facing='environment',secs=3,busy=0,run=0,mir=false,off=[0,0],shots=[],sel=0,tiltOn=false,pitch=null;
+const say=t=>{$('hint').textContent=t;$('hint').hidden=!t};
+const tip=()=>mode==='solo'?'Şablona uyan yere geç. Sürükleyerek şablonu taşıyabilirsin.':'Kişiyi sarı çizginin içine oturt. Gerekirse yaklaş veya uzaklaş.';
+function place(){const t=$('tg')||$('ov').firstChild;if(!t)return;$('ov').style.opacity=$('op').value/100;const z=$('sz').value/100,f=mir?-1:1;
+if(t.id==='tg')t.setAttribute('transform',`translate(${150+off[0]} ${200+off[1]}) scale(${z*f} ${z}) translate(-150 -200)`);else t.style.transform=`translate(${off[0]/3}%,${off[1]/4}%) scale(${z*f},${z})`}
+function stop(){stream?.getTracks().forEach(t=>t.stop());stream=null}
+async function start(){stop();const my=++run;$('nocam').hidden=true;try{const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:facing,width:{ideal:1920},height:{ideal:1440}}});if(my!==run||$('cam').hidden){s.getTracks().forEach(t=>t.stop());return}stream=s;$('vid').srcObject=s;$('vid').className=facing==='user'?'mir':'';await $('vid').play().catch(()=>{})}catch{if(my===run){$('nocam').hidden=false;say('')}}}
+function live(on){$('live').hidden=!on;$('live').style.display=on?'grid':'none';$('rev').hidden=on;$('shot').hidden=on;$('ov').hidden=!on;if(on)say(tip())}
+function timerUI(){$('timer').textContent=secs?`Süre: ${secs} sn`:'Süre: yok'}
+function openCam(){$('cam').hidden=false;document.body.style.overflow='hidden';$('cname').textContent=cur.n;off=[0,0];mir=false;$('sz').value=100;$('op').value=cur.id==='own'?45:85;
+$('ov').innerHTML=cur.id==='own'?'<img alt="">':tpl(cur);if(cur.id==='own')$('ov').firstChild.src=ref;
+facing=mode==='solo'?'user':'environment';secs=mode==='solo'?10:0;$('ghost').textContent='Fotoğrafı göster';$('ghost').setAttribute('aria-pressed',false);$('ghost').hidden=cur.id==='own';timerUI();place();live(true);try{sessionStorage.setItem('pozf-open',cur.id)}catch{}start()}
+function closeCam(){run++;busy=0;stop();$('count').textContent='';$('cam').hidden=true;document.body.style.overflow='';try{sessionStorage.removeItem('pozf-open')}catch{}}
+$('go').onclick=openCam;$('close').onclick=closeCam;$('retry').onclick=()=>{say(tip());start()};
+$('ghost').onclick=()=>{const g=$('gh');if(!g)return;const on=g.getAttribute('opacity')==='0';g.setAttribute('opacity',on?.5:0);$('ghost').textContent=on?'Fotoğrafı gizle':'Fotoğrafı göster';$('ghost').setAttribute('aria-pressed',on)};
+$('op').oninput=$('sz').oninput=place;$('flip').onclick=()=>{mir=!mir;place()};
+$('turn').onclick=()=>{if(busy)return;facing=facing==='user'?'environment':'user';start()};
+$('timer').onclick=()=>{secs=secs===0?3:secs===3?10:0;timerUI()};
+let drag=null;$('stage').onpointerdown=e=>{if($('live').hidden||e.target.closest('#nocam'))return;drag=[e.clientX,e.clientY,...off];$('stage').setPointerCapture(e.pointerId)};
+$('stage').onpointermove=e=>{if(!drag)return;const q=300/$('stage').clientWidth;off=[drag[2]+(e.clientX-drag[0])*q,drag[3]+(e.clientY-drag[1])*q];place()};$('stage').onpointerup=$('stage').onpointercancel=()=>drag=null;
+let ac;function beep(f){try{ac??=new(window.AudioContext||window.webkitAudioContext);ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.12;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.12)}catch{}}
+const wait=t=>new Promise(r=>setTimeout(r,t));
+$('snap').onclick=async()=>{if(busy){busy=0;$('count').textContent='';$('snap').textContent='Çek';return}if(!stream||!$('vid').videoWidth)return;const my=busy=Date.now();
+if(secs)$('snap').textContent='İptal';
+for(let i=secs;i>0;i--){$('count').textContent=i;beep(i<4?880:520);await wait(1000);if(busy!==my)return}
+$('count').textContent='';shots=[];const n=secs?3:1;for(let i=0;i<n;i++){shots.push(crop($('vid'),$('vid').videoWidth,$('vid').videoHeight,facing==='user'));beep(1200);if(i<n-1)await wait(600);if(busy!==my)return}
+busy=0;$('snap').textContent='Çek';review()};
+function review(){sel=0;live(false);$('nocam').hidden=true;$('msg').textContent='';$('cmp').textContent='Şablonu göster';say('');show()}
+function show(){$('shot').src=shots[sel];$('thumbs').innerHTML=shots.length>1?shots.map((s,i)=>`<button data-i="${i}" aria-label="${i+1}. kare" aria-pressed="${i===sel}"><img alt="" src="${s}"></button>`).join(''):''}
+$('thumbs').onclick=e=>{const b=e.target.closest('button');if(b){sel=+b.dataset.i;show()}};
+$('cmp').onclick=()=>{$('ov').hidden=!$('ov').hidden;$('cmp').textContent=$('ov').hidden?'Şablonu göster':'Şablonu gizle'};
+$('again').onclick=()=>{live(true);if(!stream)$('nocam').hidden=false,say('')};
+$('shot-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)try{shots=[await read(f)];review()}catch{}};
+$('save').onclick=async()=>{const a=Uint8Array.from(atob(shots[sel].split(',')[1]),c=>c.charCodeAt(0)),f=new File([a],`poz-${Date.now()}.jpg`,{type:'image/jpeg'});
+if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});$('msg').textContent=''}catch(e){if(e.name!=='AbortError')$('msg').textContent='Kaydetmek için fotoğrafa basılı tut.'}return}
+const l=document.createElement('a');l.href=URL.createObjectURL(f);l.download=f.name;l.click();setTimeout(()=>URL.revokeObjectURL(l.href),9e3);$('msg').textContent='Fotoğraf indirilenlere kaydedildi.'};
+// Eğim
+const onTilt=e=>{if(e.beta==null)return;pitch=e.beta-90;if(facing==='user')pitch=-pitch;tiltOn=true;if($('live').hidden||busy||!$('nocam').hidden)return;const d=pitch-(cur.pitch??0);say(Math.abs(d)<5?'Açı tamam.':d<0?'Kamerayı biraz yukarı çevir.':'Kamerayı biraz aşağı çevir.')};
+$('tilt').onclick=async()=>{try{if(window.DeviceOrientationEvent?.requestPermission)await DeviceOrientationEvent.requestPermission()}catch{}
+removeEventListener('deviceorientation',onTilt);addEventListener('deviceorientation',onTilt);await wait(1300);if(!tiltOn&&!$('live').hidden)say('Eğim ölçer burada çalışmıyor. Telefonu dik tutman yeterli.')};
+document.addEventListener('visibilitychange',()=>{if($('cam').hidden)return;if(document.hidden){busy=0;$('count').textContent='';$('snap').textContent='Çek';stop()}else if(!$('live').hidden)start()});
+home();
+navigator.serviceWorker?.register('sw.js').catch(()=>{});
+}
+</script></body></html>
